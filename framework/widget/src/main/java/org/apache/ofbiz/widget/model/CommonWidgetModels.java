@@ -354,6 +354,13 @@ public final class CommonWidgetModels {
         private final String height;
         private final String width;
         private final ModelForm.UpdateArea callback;
+        // Lookup-specific attributes for lookup-modal link type
+        private final FlexibleStringExpander lookupFormNameExdr;
+        private final FlexibleStringExpander lookupDescriptionFieldNameExdr;
+        private final String lookupPresentation;
+        private final String lookupPosition;
+        private final boolean lookupFadeBackground;
+        private final boolean lookupShowDescription;
 
         public Link(Element linkElement) {
             this.textExdr = FlexibleStringExpander.getInstance(linkElement.getAttribute("text"));
@@ -437,6 +444,14 @@ public final class CommonWidgetModels {
             this.callback = updateAreaElement != null
                     ? new ModelForm.UpdateArea(updateAreaElement)
                     : null;
+            
+            // Initialize lookup-specific attributes for lookup-modal link type
+            this.lookupFormNameExdr = FlexibleStringExpander.getInstance(linkElement.getAttribute("lookup-form-name"));
+            this.lookupDescriptionFieldNameExdr = FlexibleStringExpander.getInstance(linkElement.getAttribute("lookup-description-field"));
+            this.lookupPresentation = linkElement.getAttribute("lookup-presentation");
+            this.lookupPosition = linkElement.getAttribute("lookup-position");
+            this.lookupFadeBackground = "true".equals(linkElement.getAttribute("lookup-fade-background"));
+            this.lookupShowDescription = "true".equals(linkElement.getAttribute("lookup-show-description"));
         }
 
         // Portal constructor
@@ -464,6 +479,13 @@ public final class CommonWidgetModels {
             this.confirmationMsgExdr = FlexibleStringExpander.getInstance("");
             this.width = "";
             this.height = "";
+            // Initialize lookup fields for Portal constructor
+            this.lookupFormNameExdr = FlexibleStringExpander.getInstance("");
+            this.lookupDescriptionFieldNameExdr = FlexibleStringExpander.getInstance("");
+            this.lookupPresentation = "";
+            this.lookupPosition = "";
+            this.lookupFadeBackground = false;
+            this.lookupShowDescription = false;
         }
 
         // Empty link constructor
@@ -491,6 +513,13 @@ public final class CommonWidgetModels {
             this.confirmationMsgExdr = FlexibleStringExpander.getInstance("");
             this.width = "";
             this.height = "";
+            // Initialize lookup fields for Empty constructor  
+            this.lookupFormNameExdr = FlexibleStringExpander.getInstance("");
+            this.lookupDescriptionFieldNameExdr = FlexibleStringExpander.getInstance("");
+            this.lookupPresentation = "";
+            this.lookupPosition = "";
+            this.lookupFadeBackground = false;
+            this.lookupShowDescription = false;
         }
 
         public AutoEntityParameters getAutoEntityParameters() {
@@ -663,6 +692,39 @@ public final class CommonWidgetModels {
 
         public String getWidth() {
             return this.width;
+        }
+
+        // Lookup-specific getters for lookup-modal link type
+        public String getLookupFormName(Map<String, Object> context) {
+            return this.lookupFormNameExdr.expandString(context);
+        }
+
+        public FlexibleStringExpander getLookupFormNameExdr() {
+            return lookupFormNameExdr;
+        }
+
+        public String getLookupDescriptionFieldName(Map<String, Object> context) {
+            return this.lookupDescriptionFieldNameExdr.expandString(context);
+        }
+
+        public FlexibleStringExpander getLookupDescriptionFieldNameExdr() {
+            return lookupDescriptionFieldNameExdr;
+        }
+
+        public String getLookupPresentation() {
+            return this.lookupPresentation;
+        }
+
+        public String getLookupPosition() {
+            return this.lookupPosition;
+        }
+
+        public boolean getLookupFadeBackground() {
+            return this.lookupFadeBackground;
+        }
+
+        public boolean getLookupShowDescription() {
+            return this.lookupShowDescription;
         }
     }
 

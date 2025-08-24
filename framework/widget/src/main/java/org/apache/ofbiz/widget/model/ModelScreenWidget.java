@@ -1797,6 +1797,31 @@ public abstract class ModelScreenWidget extends ModelWidget {
             return link.getAutoEntityParameters();
         }
 
+        // Lookup-specific getters for lookup-modal link type
+        public String getLookupFormName(Map<String, Object> context) {
+            return link.getLookupFormName(context);
+        }
+
+        public String getLookupDescriptionFieldName(Map<String, Object> context) {
+            return link.getLookupDescriptionFieldName(context);
+        }
+
+        public String getLookupPresentation() {
+            return link.getLookupPresentation();
+        }
+
+        public String getLookupPosition() {
+            return link.getLookupPosition();
+        }
+
+        public boolean getLookupFadeBackground() {
+            return link.getLookupFadeBackground();
+        }
+
+        public boolean getLookupShowDescription() {
+            return link.getLookupShowDescription();
+        }
+
         @Override
         public void renderWidgetString(Appendable writer, Map<String, Object> context, ScreenStringRenderer screenStringRenderer) {
             try {

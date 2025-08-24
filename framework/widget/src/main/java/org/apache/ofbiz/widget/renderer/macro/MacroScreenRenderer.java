@@ -286,14 +286,15 @@ public class MacroScreenRenderer implements ScreenStringRenderer {
             height = String.valueOf(modelTheme.getLinkDefaultLayeredModalHeight());
         }
         boolean isModal = "layered-modal".equals(linkType);
-        if ("hidden-form".equals(linkType) || isModal) {
+        boolean isLookupModal = "lookup-modal".equals(linkType);
+        if ("hidden-form".equals(linkType) || isModal || isLookupModal) {
             final URI actionUri = WidgetWorker.buildHyperlinkUri(target, link.getUrlMode(), null,
                     link.getPrefix(context), link.getFullPath(), link.getSecure(), link.getEncode(),
                     request, response);
             actionUrl = actionUri.toString();
             parameters.append("[");
             // Callback propagation only if displaying a modal
-            for (Map.Entry<String, String> parameter: link.getParameterMap(context, isModal).entrySet()) {
+            for (Map.Entry<String, String> parameter: link.getParameterMap(context, isModal || isLookupModal).entrySet()) {
                 if (parameters.length() > 1) {
                     parameters.append(",");
                 }
@@ -352,6 +353,23 @@ public class MacroScreenRenderer implements ScreenStringRenderer {
         sr.append(text);
         sr.append("\" imgStr=\"");
         sr.append(imgStr.replaceAll("\"", "\\\\\""));
+        
+        // Add lookup-specific parameters for lookup-modal link type
+        if (isLookupModal) {
+            sr.append("\" lookupFormName=\"");
+            sr.append(link.getLookupFormName(context));
+            sr.append("\" lookupDescriptionFieldName=\"");
+            sr.append(link.getLookupDescriptionFieldName(context));
+            sr.append("\" lookupPresentation=\"");
+            sr.append(UtilValidate.isNotEmpty(link.getLookupPresentation()) ? link.getLookupPresentation() : "layer");
+            sr.append("\" lookupPosition=\"");
+            sr.append(UtilValidate.isNotEmpty(link.getLookupPosition()) ? link.getLookupPosition() : modelTheme.getLookupPosition());
+            sr.append("\" lookupFadeBackground=\"");
+            sr.append(link.getLookupFadeBackground());
+            sr.append("\" lookupShowDescription=\"");
+            sr.append(link.getLookupShowDescription());
+        }
+        
         sr.append("\" />");
         executeMacro(writer, sr.toString());
     }

@@ -96,8 +96,8 @@ under the License.
   </#if>
 </#macro>
 
-<#macro renderLink parameterList target uniqueItemName linkType actionUrl linkUrl targetWindow="" id="" style="" name="" text="" imgStr="" height="600" width="800">
-    <#if "layered-modal" != linkType>
+<#macro renderLink parameterList target uniqueItemName linkType actionUrl linkUrl targetWindow="" id="" style="" name="" text="" imgStr="" height="600" width="800" lookupFormName="" lookupDescriptionFieldName="" lookupPresentation="layer" lookupPosition="center" lookupFadeBackground="true" lookupShowDescription="false">
+    <#if "layered-modal" != linkType && "lookup-modal" != linkType>
         <#if "hidden-form" == linkType>
             <form method="post" action="${actionUrl}" <#if targetWindow?has_content>target="${targetWindow}"</#if> onsubmit="javascript:submitFormDisableSubmits(this)" name="${uniqueItemName}"><#rt/>
                 <#list parameterList as parameter>
@@ -129,6 +129,60 @@ under the License.
            <#if text?has_content>data-dialog-title="${text}"</#if>
            <#if style?has_content>class="${style}"</#if>>
            <#if text?has_content>${text}</#if></a>
+    <#elseif "lookup-modal" == linkType>
+        <#-- Generate HTML structure compatible with fieldlookup.js for lookup modal functionality -->
+        <#local lookupId = uniqueItemName + "_lookup">
+        <#local buttonId = uniqueItemName + "_button">
+        <span class="field-lookup">
+            <#-- Hidden input to store the selected value (mimics lookupField behavior) -->
+            <input type="hidden" 
+                   id="${lookupId}" 
+                   name="${lookupId}"
+                   data-lookup-ajax-enabled="true"
+                   data-lookup-presentation="${lookupPresentation}"
+                   data-lookup-request-url="${target}"
+                   data-lookup-form-name="${lookupFormName!""}"
+                   data-lookup-optional-target="${lookupDescriptionFieldName!""}"
+                   data-lookup-width="${width}"
+                   data-lookup-height="${height}"
+                   data-lookup-position="${lookupPosition}"
+                   data-lookup-modal="${lookupFadeBackground}"
+                   data-lookup-show-description="${lookupShowDescription}"
+                   data-lookup-default-minlength="2"
+                   data-lookup-default-delay="300"
+                   data-lookup-args=""
+                   data-lookup-ajax-url="${target}" />
+            <#-- Button that triggers the lookup modal -->
+            <a href="javascript:void(0);" 
+               id="${buttonId}"
+               <#if style?has_content>class="${style}"</#if>
+               <#if text?has_content>title="${text}"</#if>>
+               <#if imgStr?has_content>${imgStr}<#else><#if text?has_content>${text}<#else>🔍</#if></#if>
+            </a>
+        </span>
+        <#-- Initialize the fieldlookup for this element -->
+        <script type="text/javascript">
+            jQuery(document).ready(function() {
+                if (typeof FieldLookupCounter !== 'undefined') {
+                    var options = {
+                        requestUrl: "${target}",
+                        formName: "${lookupFormName!""}",
+                        dialogTarget: "#${lookupId}",
+                        presentation: "${lookupPresentation}",
+                        width: ${width},
+                        height: ${height},
+                        position: "${lookupPosition}",
+                        modal: ${lookupFadeBackground?string("true", "false")},
+                        showDescription: ${lookupShowDescription?string("true", "false")},
+                        args: []
+                    };
+                    
+                    new FieldLookup(jQuery("#${lookupId}")[0], options).init();
+                } else {
+                    console.warn("FieldLookup functionality not available");
+                }
+            });
+        </script>
     </#if>
 </#macro>
 
